@@ -1,3 +1,34 @@
-# design note
+# Design note: ingestion (task 523)
 
-TODO
+## Flow
+```mermaid
+flowchart LR
+  C[Corpus folder] --> L[load + manifest] --> P[parse sections] --> K[chunk ~400] --> T[tag access, product, canary]
+  T --> E[embed 16 at a time] --> U[upsert kb.chunks] --> R[register kb.documents] --> Q[report]
+  H[300 work orders] --> B[backend: deduplicate, resolved cases] --> U
+  W[closed job in the backend] --> B
+```
+
+## What is stored (contract C2, backend `contracts/kb_chunks.md`)
+| Table | Fields written |
+|---|---|
+| `kb.documents` | doc_id, doc_type, title, product_id, version, content_hash (sha256 of the file), blob_path (empty for a laptop run), acl_role, status |
+| `kb.chunks` | chunk_id `doc:section:n`, doc_id, section_ref, chunk_text, embedding, content_hash, acl_role, product_id, index_status |
+| `kb.ingestion_runs` | run_id, started_at, finished_at, status, counts, orphans |
+| `kb.ingestion_errors` | run_id, stage, message |
+
+`tsv` is filled by the database. `doc_type`: manual, sop, bulletin, resolved_case (lesson and image_case come from the backend).
+
+## Choices
+| Choice | Why | Rejected |
+|---|---|---|
+| One transaction per document | A half-loaded document is never searchable | One transaction for everything (one bad file loses all) |
+| Chunk size counted as about 4 characters per token | No new package | `tiktoken` (exact, but a new dependency) |
+| Manifest is a JSON file next to the corpus | No new package, easy to check by eye | YAML |
+| Fake vectors refused for a non-local database | Fake vectors would silently break search | Trusting the operator |
+| Embedding model fixed for the whole index | Query and document vectors must match | Mixing models |
+
+Changing the embedding model means re-embedding every chunk (`run --force`), and the backend must change at the same time.
+
+## Heading style and file formats
+To be filled in Phase 0, after looking at the real documents.

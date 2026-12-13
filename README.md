@@ -1,24 +1,23 @@
 # fieldserve-ingestion
 
-Batch Python tool (Python 3.12) that loads field-service documents, chunks and tags them, embeds them, and indexes them for retrieval.
+A Python command-line tool that loads field-service documents into PostgreSQL (pgvector), where the FieldServe backend
+searches them by keywords and by meaning (hybrid search). It is run by hand; it is not a deployed service.
 
-Owner: M1
-
-## Pipeline
-
-load > parse > chunk > tag > embed > upsert > register > report
-
-## Commands
-
-```bash
-python -m ingest.cli run               # full run
-python -m ingest.cli run --doc <id>    # single document
-python -m ingest.cli run --dry-run     # no writes
-python -m ingest.cli validate          # validate against contracts/
+```
+load -> parse -> chunk -> tag -> embed -> upsert -> register -> report
 ```
 
-## Rules
+**Status:** planning done; the code is a skeleton. Start with [docs/INGESTION_GUIDE.md](docs/INGESTION_GUIDE.md).
 
-- Postgres gets rows only (`kb.documents`, chunk metadata).
-- Vectors go to Azure AI Search. No pgvector.
-- Runs are idempotent: a re-run changes nothing.
+| Document | What it is for |
+|---|---|
+| [docs/INGESTION_GUIDE.md](docs/INGESTION_GUIDE.md) | The plan: phases, tasks, done-when |
+| [docs/SETUP.md](docs/SETUP.md) | Set up a laptop |
+| [docs/design-note.md](docs/design-note.md) | How data flows and what is stored (task 523) |
+| [docs/duplicate-rule.md](docs/duplicate-rule.md) | Re-runs, changed files, duplicates |
+| [docs/adding-a-doc-type.md](docs/adding-a-doc-type.md) | Add a new kind of document |
+| [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) | What we need, from whom, and backend-side work |
+| [docs/HARDENING.md](docs/HARDENING.md) | Checks before real data is loaded |
+| [docs/HOSTED_INGESTION.md](docs/HOSTED_INGESTION.md) | Load the data into the hosted database |
+
+Owner: M1
