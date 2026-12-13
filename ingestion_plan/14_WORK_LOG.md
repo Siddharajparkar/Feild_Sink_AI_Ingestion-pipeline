@@ -33,3 +33,14 @@ Every step is written here as it happens, newest at the bottom. A new session co
   `document_sections.csv` (1,451 sections, a check for the parser).
 - Found: the backend has no certification tables or check.
 - Next: M1 approves the BD-5 approach and says "go" for 540 and 165.
+
+### 13 Dec 2026 | task 540 | M1 said "go"; project base built
+- Did: M1 approved starting 540 then 165, and the BD-5 approach. Built settings, the command line (`validate`,
+  `run --dry-run`), pinned packages with `uv.lock`, CI, `.python-version`; removed `tests/test_smoke.py` (its check
+  moved into `tests/test_cli.py`).
+- Files: see `15_IMPLEMENTATION_NOTES.md`, task 540.
+- Commands: `uv sync`, `uv run ruff check .`, `uv run pytest -q`,
+  `uv run fieldserve-ingest run --dry-run --corpus Synthetic_Field_Service_Documents`
+- Checks: ruff clean; 11 tests passed; dry run listed 24 PDFs, exit 0, nothing written.
+- Problems: none. CI not run on GitHub (not pushed).
+- Commit: "FSA-540: ...". Next: 165.

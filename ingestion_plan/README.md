@@ -19,5 +19,6 @@ Everything needed to build the ingestion pipeline and load the hosted database. 
 | 12 | [Hardening checklist](12_HARDENING.md) | Before real data is loaded |
 | 13 | [Hosted ingestion runbook](13_HOSTED_INGESTION.md) | Load the hosted database |
 | 14 | [Work log](14_WORK_LOG.md) | Every step and change, as it happens |
+| 15 | [Implementation notes](15_IMPLEMENTATION_NOTES.md) | How each task was built |
 
 The diagrams are written in Mermaid: GitHub shows them; in VS Code use the Markdown preview with a Mermaid extension.
