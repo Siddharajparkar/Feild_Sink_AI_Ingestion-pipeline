@@ -44,3 +44,15 @@ Every step is written here as it happens, newest at the bottom. A new session co
 - Checks: ruff clean; 11 tests passed; dry run listed 24 PDFs, exit 0, nothing written.
 - Problems: none. CI not run on GitHub (not pushed).
 - Commit: "FSA-540: ...". Next: 165.
+
+### 13 Dec 2026 | task 165 | Ports, fake store, pgvector store
+- Did: see `15_IMPLEMENTATION_NOTES.md`, task 165. Removed `contracts/index_schema.json` (old Azure AI Search).
+  `validate` now checks the database. Corrected the plan: bulletins use section_ref `full`; four product families.
+- Commands: `uv run ruff check .`, `uv run pytest -q`
+- Checks: ruff clean; all tests passed on the fake and on PostgreSQL; one-off check against the backend's real
+  migrations with the `ingest` login passed.
+- Problems: (1) the backend's `alembic upgrade head` failed as `migrator`: "permission denied for database"
+  (`CREATE SCHEMA IF NOT EXISTS` in migration 0001 needs the CREATE right, which `scripts/db_init.py` does not give).
+  For the one-off check the right was granted by hand. Backend not changed; recorded under BD-3, waiting for M1.
+  (2) two lines were too long for ruff: fixed.
+- Commit: "FSA-165: ...". Next: 541 (manifest), then 542 (parser).

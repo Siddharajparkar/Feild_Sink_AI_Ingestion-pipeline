@@ -1,1 +1,1 @@
-"""Providers: Embedder and VectorStore interfaces, fake and Azure implementations."""
+"""Providers: the Embedder and KnowledgeStore ports, their fakes, pgvector and Azure."""

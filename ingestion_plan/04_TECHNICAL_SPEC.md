@@ -33,10 +33,10 @@ class Embedder(Protocol):
 
 class KnowledgeStore(Protocol):
     def document_hash(self, doc_id: str) -> str | None: ...
-    def replace_document(self, doc: DocumentEntry, chunks: list[Chunk], vectors: list[list[float]]) -> None: ...  # one transaction
+    def replace_document(self, doc: DocumentEntry, chunks: list[Chunk], vectors: list[list[float]]) -> int: ...  # one transaction; old chunks removed
     def deactivate(self, doc_id: str) -> None: ...
     def start_run(self) -> str: ...
-    def finish_run(self, run_id: str, report: RunReport) -> None: ...
+    def finish_run(self, report: RunReport) -> None: ...
     def log_error(self, run_id: str, stage: str, message: str) -> None: ...
 ```
 
@@ -53,7 +53,7 @@ id. `acl_role` in the dataset is `public` or `restricted`; `restricted` is mappe
 ## 5. Rules of the parts
 | Part | Rule |
 |---|---|
-| section_ref | the number printed in the heading, for example `14.1`; text before the first heading is `0` |
+| section_ref | the number printed in the heading, for example `14.1`; text before the first heading is `0`; a service bulletin is one section, `full` (the catalogue cites it so) |
 | chunk size | about 400 tokens, counted as 4 characters per token; overlap 15 % |
 | chunk_id | `doc:section:n`; only letters, digits, `_ . -` in the parts |
 | content_hash | chunk: sha256 of text and tags; document: sha256 of the file |

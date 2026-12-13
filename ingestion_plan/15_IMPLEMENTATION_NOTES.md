@@ -30,3 +30,38 @@ uv run pytest -q
 uv run fieldserve-ingest run --dry-run --corpus Synthetic_Field_Service_Documents
 ```
 **Not done yet:** parsing and token estimate in the dry run (542, 543); CI has not run on GitHub (nothing is pushed).
+
+## Task 165: interfaces, fake store and pgvector store (13 Dec 2026)
+**What it gives you:** the pipeline can write documents into PostgreSQL, or into memory for tests, the same way.
+
+| File | What it does |
+|---|---|
+| `ingest/models.py` | `DocumentEntry`, `Chunk`, `RunReport`: the data passed between steps |
+| `ingest/providers/interface.py` | `Embedder` and `KnowledgeStore` ports; `check_document`, the checks before any write |
+| `ingest/providers/fake.py` | `FakeEmbedder` (same method as the backend's) and `FakeStore` (memory) |
+| `ingest/providers/pgvector.py` | `PgVectorStore` (real database) and `is_local` |
+| `contracts/kb_chunks.md`, `kb_tables.sql` | pinned copy of contract C2 (replaces the old Azure AI Search file) |
+| `tests/conftest.py`, `tests/test_store.py` | local PostgreSQL for tests; the same tests run on both stores |
+
+**How writing one document works** (`replace_document`):
+1. `check_document`: one vector per chunk, 1536 numbers, chunk ids belong to the document and fit
+   `doc:section:n`, no id twice, every chunk has an access role. A failure writes nothing.
+2. One transaction: insert or update the document row, insert or update its chunks, delete chunks it no longer has.
+3. If anything fails, PostgreSQL undoes all of it and the old version stays.
+
+**Choices**
+- Plain `psycopg` and SQL, no ORM: four small tables.
+- `document_hash` answers only for active documents, so a document that was switched off is loaded again.
+- Fake vectors are refused unless every host of the connection is this computer. An SSH tunnel to a hosted database
+  would look local and get past this check: do not use `EMBEDDER=fake` through a tunnel.
+- An empty access role is refused, because the backend treats it as readable by everyone.
+- `validate` now also checks the database tables against the contract.
+
+**The local database (pgserver):** a Python package holding PostgreSQL and pgvector. The tests start one in a
+temporary folder and remove it after. No Docker, no install.
+
+**Checked against the real backend:** `db_init.py` and `alembic upgrade head` on a local server, then this store with
+the `ingest` login: load, re-run, change, switch off and run records worked; a customer saw 0 chunks, engineer and
+lead saw them; `ingest` could not read `svc`. This was a one-off check, not a repeatable test (that is task 672).
+
+**Not done yet:** the Azure embedder (544), the run lock and skipping unchanged documents (545, 547).
