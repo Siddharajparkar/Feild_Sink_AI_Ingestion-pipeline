@@ -66,3 +66,12 @@ Every step is written here as it happens, newest at the bottom. A new session co
 - Checks: 422 backend tests passed, 3 skipped; ruff clean after one fix.
 - Problems: ruff flagged two nested `with` statements in the new test: combined.
 - Commit: "FSA-BD-3: ..." in both repos. Next: Phase 0 and task 541, after M1's "go".
+
+### 13 Dec 2026 | task 0.1, 0.2 | Phase 0: looked at all 24 documents
+- Did: measured fonts, headings, headers, footers and tables with `pdfplumber` (one-off scripts in the session's
+  temporary folder, not committed); compared with `csv/kb/document_sections.csv`. Heading style written into
+  `05_DESIGN_NOTE.md`. All open decisions have answers (D-088, D-089).
+- Found: manuals hold 1,342 numbered sections; the dataset list has 1,339 of them (it misses three in the two HI-SCAN
+  manuals, for example 16.18). Bulletins have four sections in the dataset: `full`, `steps`, `parts`, `compliance`
+  (not only `full`). The generator code shows this.
+- Commit: "FSA-0.1: ...". Next: task 541.
