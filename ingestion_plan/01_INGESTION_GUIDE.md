@@ -48,8 +48,8 @@ Each task: build, test good and bad case, update this table, commit.
 ### Phase 0: look at the data (before parser code)
 | # | Do | Done when |
 |---|---|---|
-| 0.1 | Get the dataset folder; list the files, formats, page counts; open 2 manuals, 1 SOP, 1 bulletin | Format and heading style written into `design-note.md` |
-| 0.2 | Confirm the open decisions in `DEPENDENCIES.md` | Each has an answer |
+| 0.1 | Get the dataset folder; list the files, formats, page counts; open 2 manuals, 1 SOP, 1 bulletin | Format and heading style written into `05_DESIGN_NOTE.md` |
+| 0.2 | Confirm the open decisions in `09_DEPENDENCIES.md` | Each has an answer |
 
 ### Phase 1: base
 | Task | Do | Files | Done when |
@@ -79,9 +79,9 @@ Each task: build, test good and bad case, update this table, commit.
 | 548 | Parser, chunker, idempotency, Fake/Azure parity tests | All pass locally and in CI |
 | 672 | Contract test: table, columns and chunk id match the backend | A schema change breaks a test |
 | 600 (reduced) | Installable package with the `fieldserve-ingest` command. **No deployment** | `uv run fieldserve-ingest --help` works on a clean checkout |
-| -- | Full local run with the real documents (Fake embedder), then `HARDENING.md` | Every box ticked |
+| -- | Full local run with the real documents (Fake embedder), then `12_HARDENING.md` | Every box ticked |
 
-### Phase 5: load the hosted database (`HOSTED_INGESTION.md`)
+### Phase 5: load the hosted database (`13_HOSTED_INGESTION.md`)
 | Task | Do | Done when |
 |---|---|---|
 | 546 | Run all documents; load history cases (backend step, see DEPENDENCIES) | Report: 0 orphans, 161 of 161 sections, 10 spot searches right |
