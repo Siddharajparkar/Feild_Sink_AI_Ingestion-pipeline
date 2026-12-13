@@ -80,3 +80,26 @@ not get it.
 `ingest` cannot create a schema.
 
 **Still open in BD-3:** run both steps on the hosted database.
+
+## Task 541: the document list (13 Dec 2026)
+**What it gives you:** every document once, with its id, type, product, version, access role and file hash.
+
+| File | What it does |
+|---|---|
+| `ingest/loaders/metadata.py` | reads `knowledge_base_metadata.json` from the corpus folder and checks it |
+| `ingest/cli.py` | `validate` and `run --dry-run` use it; `--doc` picks one document |
+| `tests/test_loader.py`, `tests/corpus.py` | made-up corpus folders, good and bad cases |
+
+**Mapping**
+| In the metadata | Stored |
+|---|---|
+| `Service Manual`, `SOP`, `Service Bulletin` | `manual`, `sop`, `bulletin` |
+| access `public` | `engineer` (customers read no documents, D-089) |
+| access `restricted` | `restricted` (certified engineers and leads; certificate check is BD-5) |
+| `revision`, else `date` | version (the metadata's `version` is the product's version) |
+
+**It stops the whole run when:** a PDF has no entry, an entry has no file, an id or file is listed twice, a field is
+missing, the type or access label is unknown, or a file name points outside the folder.
+
+**Choice:** the dataset's metadata file is the manifest. The planned `manifest.json` and `manifest` command are not
+needed.

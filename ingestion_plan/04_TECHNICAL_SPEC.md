@@ -40,15 +40,10 @@ class KnowledgeStore(Protocol):
     def log_error(self, run_id: str, stage: str, message: str) -> None: ...
 ```
 
-## 4. Manifest (`manifest.json` in the corpus folder)
-```json
-{"documents": [
-  {"doc_id": "SD-SM-60402ISHR-EN", "file": "manuals/SD-SM-60402ISHR-EN.pdf", "doc_type": "manual",
-   "title": "Service manual", "product_id": "HI-SCAN-6040-2IS-HR", "acl_role": "public", "version": "1"}
-]}
-```
-`fieldserve-ingest manifest` writes a first version from the dataset; a person checks it. `doc_id` must be the dataset's
-id. `acl_role` in the dataset is `public` or `restricted`; `restricted` is mapped by decision A (`09_DEPENDENCIES.md`).
+## 4. Manifest
+The dataset's `knowledge_base_metadata.json`, in the corpus folder, is the manifest. Fields used: `doc_id`,
+`filename`, `document_type`, `title`, `product_id`, `access_level`, `revision` (else `date`). Access `public` becomes
+`engineer`; `restricted` stays `restricted`. A PDF without an entry, or the reverse, stops the run.
 
 ## 5. Rules of the parts
 | Part | Rule |
@@ -64,7 +59,6 @@ id. `acl_role` in the dataset is `public` or `restricted`; `restricted` is mappe
 ## 6. Commands
 | Command | Does | Writes | Costs |
 |---|---|---|---|
-| `manifest` | make a first manifest from the dataset | manifest file | no |
 | `validate` | settings, manifest, connection, table shape, vector size | no | no |
 | `run --dry-run` | parse and chunk, show numbers and token estimate | no | no |
 | `run` | load changed documents | yes | embeddings |

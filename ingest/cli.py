@@ -10,6 +10,8 @@ from collections.abc import Mapping
 import psycopg
 
 from ingest.config import Settings, SettingsError, environment, load_settings
+from ingest.loaders.metadata import ManifestError, load_documents
+from ingest.models import DocumentEntry
 from ingest.providers.pgvector import PgVectorStore
 
 OK, BAD_SETTINGS = 0, 2
@@ -29,13 +31,15 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _pdf_files(settings: Settings) -> list[str]:
+def _documents(settings: Settings, only: str | None = None) -> list[DocumentEntry]:
     if settings.corpus_dir is None:
         raise SettingsError("give --corpus <folder> or set CORPUS_DIR")
-    names = sorted(p.name for p in settings.corpus_dir.rglob("*.pdf"))
-    if not names:
-        raise SettingsError(f"no PDF files in {settings.corpus_dir}")
-    return names
+    documents = load_documents(settings.corpus_dir)
+    if only:
+        documents = [d for d in documents if d.doc_id == only]
+        if not documents:
+            raise SettingsError(f"no document with id {only}")
+    return documents
 
 
 def _check_database(settings: Settings) -> None:
@@ -58,19 +62,19 @@ def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) ->
         if args.command == "validate":
             print(f"settings ok; embedder: {settings.embedder}")
             if settings.corpus_dir:
-                print(f"corpus: {len(_pdf_files(settings))} PDF files")
+                print(f"corpus: {len(_documents(settings))} documents")
             if settings.database_url:
                 _check_database(settings)
             return OK
         if not args.dry_run:
             raise SettingsError("loading is not built yet (tasks 541 to 545); use --dry-run")
-        names = _pdf_files(settings)
-        print(f"dry run: {len(names)} PDF files; embedder: {settings.embedder}; nothing written")
-        for name in names:
-            print(f"  {name}")
+        documents = _documents(settings, args.doc)
+        print(f"dry run: {len(documents)} documents; embedder {settings.embedder}; nothing written")
+        for d in documents:
+            print(f"  {d.doc_id:<22} {d.doc_type:<9} {d.acl_role:<11} {d.product_id}")
         print("parsing and chunking are not built yet (tasks 542, 543)")
         return OK
-    except SettingsError as exc:
+    except (SettingsError, ManifestError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return BAD_SETTINGS
 
