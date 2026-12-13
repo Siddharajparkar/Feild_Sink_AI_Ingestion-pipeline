@@ -1,6 +1,6 @@
 # Loading the hosted database
 
-> The commands work after the pipeline is built. Do `HARDENING.md` first.
+> The commands work after the pipeline is built. Do `12_HARDENING.md` first.
 
 ## Once
 1. On the server, allow the extension: Azure Flexible Server, server parameter `azure.extensions` = `VECTOR`.
