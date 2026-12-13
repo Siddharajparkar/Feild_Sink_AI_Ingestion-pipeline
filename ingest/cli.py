@@ -1,21 +1,61 @@
-"""CLI: run, run --doc <id>, run --dry-run, validate."""
+"""Command line: run, run --doc <id>, run --dry-run, validate.
+
+Exit codes: 0 all good, 1 some documents failed, 2 wrong settings or not possible (nothing written).
+"""
 
 import argparse
+import sys
+from collections.abc import Mapping
+
+from ingest.config import Settings, SettingsError, environment, load_settings
+
+OK, BAD_SETTINGS = 0, 2
 
 
-def main() -> None:
+def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="fieldserve-ingest")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    run = sub.add_parser("run", help="Run the ingestion pipeline")
-    run.add_argument("--doc", help="Ingest a single document by id")
-    run.add_argument("--dry-run", action="store_true", help="Do not write anything")
+    run = sub.add_parser("run", help="load the documents")
+    run.add_argument("--doc", help="only this document id")
+    run.add_argument("--dry-run", action="store_true", help="write nothing, call nothing paid")
+    run.add_argument("--corpus", help="folder with the documents (default: CORPUS_DIR)")
 
-    sub.add_parser("validate", help="Validate against contracts/")
+    check = sub.add_parser("validate", help="check the settings; writes nothing")
+    check.add_argument("--corpus", help="folder with the documents (default: CORPUS_DIR)")
+    return parser
 
-    args = parser.parse_args()
-    raise NotImplementedError(args.command)
+
+def _pdf_files(settings: Settings) -> list[str]:
+    if settings.corpus_dir is None:
+        raise SettingsError("give --corpus <folder> or set CORPUS_DIR")
+    names = sorted(p.name for p in settings.corpus_dir.rglob("*.pdf"))
+    if not names:
+        raise SettingsError(f"no PDF files in {settings.corpus_dir}")
+    return names
+
+
+def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        settings = load_settings(environment() if env is None else env, args.corpus)
+        if args.command == "validate":
+            print(f"settings ok; embedder: {settings.embedder}")
+            if settings.corpus_dir:
+                print(f"corpus: {len(_pdf_files(settings))} PDF files")
+            return OK
+        if not args.dry_run:
+            raise SettingsError("loading is not built yet (tasks 541 to 545); use --dry-run")
+        names = _pdf_files(settings)
+        print(f"dry run: {len(names)} PDF files; embedder: {settings.embedder}; nothing written")
+        for name in names:
+            print(f"  {name}")
+        print("parsing and chunking are not built yet (tasks 542, 543)")
+        return OK
+    except SettingsError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return BAD_SETTINGS
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

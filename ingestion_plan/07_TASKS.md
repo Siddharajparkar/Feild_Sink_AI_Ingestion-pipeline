@@ -6,7 +6,7 @@ Statuses: To Do, In Progress, In Review, Done. Update this table with each commi
 |---|---|---|---|---|
 | 0.1 | 0 | Look at the dataset files | dataset folder | To Do |
 | 0.2 | 0 | Answer the open decisions | M1 | To Do |
-| 540 | 1 | Project base, CLI, CI | - | To Do |
+| 540 | 1 | Project base, CLI, CI | - | In Review |
 | 165 | 1 | Interfaces, Fake and pgvector stores | 540 | To Do |
 | 541 | 2 | Loader and manifest | 540 | To Do |
 | 542 | 2 | Parser | 0.1, 541 | To Do |
