@@ -24,3 +24,4 @@ Statuses: To Do, In Progress, In Review, Done. Update this table with each commi
 | BD-3, BD-4 | 5 | Hosted database set up, same embedding model | M5 | To Do |
 | 546 | 5 | Load all data, validation report | 545, hosted database | To Do |
 | 601 | 5 | 5 sample questions on the hosted data | 546 | To Do |
+| BD-5 | 5 | Backend: certified engineers may read restricted documents | 165, design approval | To Do |
