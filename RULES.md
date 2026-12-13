@@ -2,7 +2,6 @@
 
 FieldServe AI: a field-service assistant. This repo loads the knowledge (manuals, SOPs, bulletins) into PostgreSQL so
 the backend can search it. Owner: M1. Read `ingestion_plan/01_INGESTION_GUIDE.md` first; it is the current plan.
-The older files under `docs/plan/` describe Azure AI Search and are out of date where they differ from the guide.
 
 ## Rules
 1. No secrets, keys or connection strings in the repo, in logs or in reports. Settings come from `.env` (never committed).
