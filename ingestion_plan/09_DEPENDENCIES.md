@@ -9,12 +9,12 @@
 | 4 | Seed data loaded in the same database (catalogue, work orders) | M5 | 546, 601 | Documents load without it; spot questions are weaker |
 | 5 | Make this GitHub repo private | M1 | before any push | Do not push |
 
-## Open decisions (M1)
-| # | Question | Proposal |
+## Decisions (M1, 13 Dec 2026, D-088)
+| # | Question | Answer |
 |---|---|---|
-| A | What does the dataset's `restricted` mean in the backend's roles? | `engineer`: engineers need it for fixes; customers never see it. (`lead` if engineers must not.) |
-| B | Should customers be able to read `public` service manuals, as the dataset says? | Follow the dataset; review before going live |
-| C | May the 300 past work orders be loaded as **approved** cases, without the automatic checks? | Yes: they are closed, finished jobs |
+| A | Who may read the dataset's `restricted` documents? | The service lead only (`acl_role = lead`; the backend's admin and system roles also read everything) |
+| B | May customers read the `public` documents? | No for manuals (`acl_role = engineer`). SOPs and public bulletins: proposed the same, to confirm |
+| C | Load the past work orders as approved cases? | Yes |
 
 ## Work needed in the backend repo (part of "end to end")
 | ID | Work | Why |
@@ -28,5 +28,13 @@
 Files uploaded on the Knowledge page (tasks 727, 728) are **not** processed automatically. To load one, put it in the
 corpus folder and run the command. Task 600's "job runs on the app server" is not done; say so at the demo.
 
-## Python packages
-`pdfplumber` (approved), `psycopg`, `openai`; for development `pytest`, `ruff`, `pgserver`. Anything else needs approval.
+## Approved Python packages (M1, D-088)
+| Package | Used for |
+|---|---|
+| `pdfplumber` | read the PDF documents |
+| `psycopg` | talk to PostgreSQL |
+| `openai` | Azure OpenAI embeddings |
+| `pgserver` (development only) | a local PostgreSQL with pgvector, no Docker; needs Python below 3.13 |
+| `pytest`, `ruff` (development only) | tests and lint |
+
+Anything else needs approval.
