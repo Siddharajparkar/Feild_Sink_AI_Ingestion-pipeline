@@ -30,5 +30,14 @@ flowchart LR
 
 Changing the embedding model means re-embedding every chunk (`run --force`), and the backend must change at the same time.
 
-## Heading style and file formats
-To be filled in Phase 0, after looking at the real documents.
+## Heading style and file formats (Phase 0, 13 Dec 2026)
+All 24 documents are text PDFs (no scans), A4. `knowledge_base_metadata.json` lists them.
+
+| Type | Count, pages | Section heading | Section names |
+|---|---|---|---|
+| Service manual | 8, 83 to 161 | bold 13 pt `14.1 Title`; chapter `Chapter 14 Title` bold 17 pt; 11.2 pt sub-headings stay inside | `14.1`; chapter opening text `14`; front matter `0` |
+| SOP | 8, 3 to 4 | bold 11 pt `6. TITLE:` | `1` to `10`; the header box `0` |
+| Service bulletin | 8, 3 | no numbers | `full` (the whole bulletin), `steps`, `parts`, `compliance` |
+
+Things the parser has to remove: page headers and footers, the manuals' Contents pages, the large rotated `RESTRICTED`
+watermark. Tables and warning boxes are boxes drawn with lines; each row becomes one line `cell | cell`.
