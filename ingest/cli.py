@@ -7,7 +7,10 @@ import argparse
 import sys
 from collections.abc import Mapping
 
+import psycopg
+
 from ingest.config import Settings, SettingsError, environment, load_settings
+from ingest.providers.pgvector import PgVectorStore
 
 OK, BAD_SETTINGS = 0, 2
 
@@ -35,6 +38,19 @@ def _pdf_files(settings: Settings) -> list[str]:
     return names
 
 
+def _check_database(settings: Settings) -> None:
+    try:
+        store = PgVectorStore(settings.database_url, embedder_is_fake=settings.embedder == "fake")
+        problems = store.check()
+    except ValueError as exc:  # Fake embedder with a hosted database
+        raise SettingsError(str(exc)) from exc
+    except psycopg.Error as exc:  # the driver's message is not shown: it can hold the address
+        raise SettingsError("cannot connect to the database (DATABASE_URL_INGEST)") from exc
+    if problems:
+        raise SettingsError("the database does not fit contract C2: " + "; ".join(problems))
+    print("database: tables fit contract C2")
+
+
 def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -43,6 +59,8 @@ def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) ->
             print(f"settings ok; embedder: {settings.embedder}")
             if settings.corpus_dir:
                 print(f"corpus: {len(_pdf_files(settings))} PDF files")
+            if settings.database_url:
+                _check_database(settings)
             return OK
         if not args.dry_run:
             raise SettingsError("loading is not built yet (tasks 541 to 545); use --dry-run")

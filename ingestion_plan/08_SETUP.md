@@ -1,13 +1,14 @@
 # Setup (Windows laptop)
 
-> Commands marked (Phase 1) work after task 540 is built. Today the CLI raises `NotImplementedError`.
-
-1. Install Git and `uv`. Python 3.11 or newer (`uv` can install it).
+1. Install Git and `uv`, and Python 3.11 (`uv` can install it). The local test database needs Python below 3.13.
 2. Clone the repo and `cd` into it.
 3. Copy `.env.example` to `.env`. Never commit `.env`.
-4. (Phase 1) `uv sync --extra dev`
-5. (Phase 1) `uv run pytest -q` (tests use a throwaway local PostgreSQL with pgvector; no Azure)
-6. (Phase 1) `uv run fieldserve-ingest run --dry-run --corpus <folder>`
+4. `uv sync`
+5. `uv run pytest -q` (tests start a throwaway local PostgreSQL with pgvector; no Azure)
+6. `uv run fieldserve-ingest run --dry-run --corpus <folder>` (lists the documents; writes nothing)
+7. `uv run fieldserve-ingest validate` (settings, and the tables when `DATABASE_URL_INGEST` is set)
+
+Loading (`run` without `--dry-run`) is not built yet.
 
 ## Settings (names only)
 | Name | Needed for |

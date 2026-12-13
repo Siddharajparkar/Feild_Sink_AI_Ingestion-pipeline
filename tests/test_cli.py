@@ -64,3 +64,21 @@ def test_settings_never_show_the_database_password():
     with pytest.raises(SettingsError) as err:
         load_settings({"EMBEDDER": "azure", "AZURE_OPENAI_API_KEY": "s3cret"})
     assert "s3cret" not in str(err.value)
+
+
+def test_validate_checks_the_database(empty_database, capsys):
+    assert main(["validate"], env={"DATABASE_URL_INGEST": empty_database}) == 0
+    assert "tables fit contract C2" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "url, message",
+    [
+        ("postgresql://ingest:s3cret@127.0.0.1:1/x", "cannot connect"),
+        ("postgresql://ingest:s3cret@db.example.com/x", "Fake embedder"),
+    ],
+)
+def test_validate_refuses_a_bad_database(url, message, capsys):
+    assert main(["validate"], env={"DATABASE_URL_INGEST": url}) == 2
+    err = capsys.readouterr().err
+    assert message in err and "s3cret" not in err

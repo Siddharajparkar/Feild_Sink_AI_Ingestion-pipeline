@@ -33,7 +33,8 @@ The plan is the same hybrid pipeline: each chunk is searchable by keywords and b
 
 ## 4. The data (dataset `fieldserve_synthetic_data_v3`)
 Known from the seed fixtures the team built from it (the raw folder is not on this laptop yet):
-- 8 product models (X-ray baggage scanners), 8 service manuals, 8 SOPs, 8 service bulletins.
+- 8 product models in 4 families (baggage X-ray, cargo scanners, patient monitors, trace detectors), 8 service
+  manuals, 8 SOPs, 8 service bulletins.
 - The catalogue cites **161 (document, section) pairs**, for example `SD-SM-60402ISHR-EN` section `14.1`. Ingestion must
   produce exactly these `doc_id` and `section_ref` values. This is the main test of the parser.
 - Access labels are `public` and `restricted` (4 bulletins are restricted).
