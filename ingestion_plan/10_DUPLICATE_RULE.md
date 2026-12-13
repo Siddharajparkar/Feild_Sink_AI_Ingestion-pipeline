@@ -6,7 +6,7 @@
 | Same doc_id, same file hash, same tags | skip (nothing written, no embedding cost) |
 | Same doc_id, file or tags changed | replace all its chunks in one transaction; remove chunks that no longer exist |
 | File removed from the corpus | report it; set `status = 'inactive'` only with `run --deactivate-missing` |
-| Two files with the same doc_id | stop before writing |
+| Two entries with the same doc_id | stop before writing |
 | Same content under two doc_ids | report a warning; load both |
 | `--force` | embed and write again even if unchanged |
 

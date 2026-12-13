@@ -75,3 +75,11 @@ Every step is written here as it happens, newest at the bottom. A new session co
   manuals, for example 16.18). Bulletins have four sections in the dataset: `full`, `steps`, `parts`, `compliance`
   (not only `full`). The generator code shows this.
 - Commit: "FSA-0.1: ...". Next: task 541.
+
+### 13 Dec 2026 | task 541 | Document list
+- Did: see `15_IMPLEMENTATION_NOTES.md`, task 541.
+- Commands: `uv run ruff check .`, `uv run pytest -q`,
+  `uv run fieldserve-ingest run --dry-run --corpus Synthetic_Field_Service_Documents`
+- Checks: all tests passed; real folder gave 24 documents (8 manuals, 8 SOPs, 8 bulletins; 4 restricted, 20 engineer).
+- Problems: one test passed `doc_id` twice (fixed in the test); one line too long for ruff.
+- Commit: "FSA-541: ...". Next: 542 (parser).

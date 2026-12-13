@@ -4,30 +4,36 @@ import pytest
 
 from ingest.cli import main
 from ingest.config import Config, SettingsError, load_settings, read_env_file
+from tests.corpus import entry, make_corpus
 
 
 @pytest.fixture
 def corpus(tmp_path: Path) -> Path:
-    (tmp_path / "b.pdf").write_bytes(b"%PDF-1.4 made up")
-    (tmp_path / "a.pdf").write_bytes(b"%PDF-1.4 made up")
-    return tmp_path
+    return make_corpus(tmp_path, entry("MAN-B"), entry("MAN-A", access_level="restricted"))
 
 
 def test_default_config():
     assert (Config().chunk_size_tokens, Config().chunk_overlap) == (400, 0.15)
 
 
-def test_dry_run_lists_files_and_writes_nothing(corpus, capsys):
+def test_dry_run_lists_documents_and_writes_nothing(corpus, capsys):
     before = sorted(corpus.iterdir())
     assert main(["run", "--dry-run", "--corpus", str(corpus)], env={}) == 0
     out = capsys.readouterr().out
-    assert "2 PDF files" in out and out.index("a.pdf") < out.index("b.pdf")
+    assert "2 documents" in out and out.index("MAN-A") < out.index("MAN-B")
+    assert "restricted" in out and "engineer" in out
     assert sorted(corpus.iterdir()) == before
+
+
+def test_dry_run_of_one_document(corpus, capsys):
+    assert main(["run", "--dry-run", "--doc", "MAN-B", "--corpus", str(corpus)], env={}) == 0
+    assert "1 documents" in capsys.readouterr().out
+    assert main(["run", "--dry-run", "--doc", "nope", "--corpus", str(corpus)], env={}) == 2
 
 
 def test_validate_uses_the_corpus_setting(corpus, capsys):
     assert main(["validate"], env={"CORPUS_DIR": str(corpus)}) == 0
-    assert "2 PDF files" in capsys.readouterr().out
+    assert "2 documents" in capsys.readouterr().out
 
 
 @pytest.mark.parametrize(

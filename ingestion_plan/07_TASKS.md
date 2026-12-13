@@ -8,7 +8,7 @@ Statuses: To Do, In Progress, In Review, Done. Update this table with each commi
 | 0.2 | 0 | Answer the open decisions | M1 | Done |
 | 540 | 1 | Project base, CLI, CI | - | In Review |
 | 165 | 1 | Interfaces, Fake and pgvector stores | 540 | In Review |
-| 541 | 2 | Loader and manifest | 540 | To Do |
+| 541 | 2 | Loader and manifest | 540 | Done |
 | 542 | 2 | Parser | 0.1, 541 | To Do |
 | 543 | 2 | Chunker | 542 | To Do |
 | 549 | 2 | Access, product, canary tags | 543, decision A | To Do |
