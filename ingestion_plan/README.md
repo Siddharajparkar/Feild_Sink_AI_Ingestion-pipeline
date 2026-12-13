@@ -4,6 +4,7 @@ Everything needed to build the ingestion pipeline and load the hosted database. 
 
 | # | File | What it is for |
 |---|---|---|
+| 00 | [Master prompt](00_MASTER_PROMPT.md) | Paste into a new session |
 | 01 | [Ingestion guide](01_INGESTION_GUIDE.md) | Goal, phases, tasks, done-when. **Start here** |
 | 02 | [Architecture](02_ARCHITECTURE.md) | System, components, where it runs, security |
 | 03 | [Technical diagrams](03_TECHNICAL_DIAGRAMS.md) | Pipeline, sequence, data model, states, search |
@@ -17,5 +18,6 @@ Everything needed to build the ingestion pipeline and load the hosted database. 
 | 11 | [Adding a document type](11_ADDING_A_DOC_TYPE.md) | New kind of document |
 | 12 | [Hardening checklist](12_HARDENING.md) | Before real data is loaded |
 | 13 | [Hosted ingestion runbook](13_HOSTED_INGESTION.md) | Load the hosted database |
+| 14 | [Work log](14_WORK_LOG.md) | Every step and change, as it happens |
 
 The diagrams are written in Mermaid: GitHub shows them; in VS Code use the Markdown preview with a Mermaid extension.
