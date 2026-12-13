@@ -24,3 +24,12 @@ Every step is written here as it happens, newest at the bottom. A new session co
   `csv/kb`, `eval/` and `schema/` that its README lists.
 - Checks: no tests run (no code changed).
 - Next: M1's "go", then 540 and 165.
+
+### 13 Dec 2026 | decisions | Access rules corrected, full dataset received
+- Did: recorded M1's correction: restricted bulletins go to certified engineers and service leads (not lead-only);
+  customers get no documents. Added BD-5. No code.
+- Files: `ingestion_plan/07_TASKS.md`, `09_DEPENDENCIES.md`, this log; backend `team/DECISIONS.md` (D-089).
+- Data: `fieldserve_synthetic_data_final/` is now complete (369 files), including `csv/kb/document_acl.csv` and
+  `document_sections.csv` (1,451 sections, a check for the parser).
+- Found: the backend has no certification tables or check.
+- Next: M1 approves the BD-5 approach and says "go" for 540 and 165.

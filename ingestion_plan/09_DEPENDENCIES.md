@@ -9,11 +9,11 @@
 | 4 | Seed data loaded in the same database (catalogue, work orders) | M5 | 546, 601 | Documents load without it; spot questions are weaker |
 | 5 | Make this GitHub repo private | M1 | before any push | Do not push |
 
-## Decisions (M1, 13 Dec 2026, D-088)
+## Decisions (M1, 13 Dec 2026, D-088 and D-089)
 | # | Question | Answer |
 |---|---|---|
-| A | Who may read the dataset's `restricted` documents? | The service lead only (`acl_role = lead`; the backend's admin and system roles also read everything) |
-| B | May customers read the `public` documents? | No for manuals (`acl_role = engineer`). SOPs and public bulletins: proposed the same, to confirm |
+| A | Who may read the dataset's `restricted` documents? | Certified engineers and service leads (`acl_role = restricted`; needs BD-5) |
+| B | May customers read any document? | No. Manuals, SOPs and public bulletins get `acl_role = engineer` |
 | C | Load the past work orders as approved cases? | Yes |
 
 ## Work needed in the backend repo (part of "end to end")
@@ -21,6 +21,7 @@
 |---|---|---|
 | BD-1 | A program `scripts/load_history_cases.py`: read the work order history, deduplicate, insert as resolved cases, publish to `kb` with the backend's own code | Cases live in `app.*`, which the ingest login may not write |
 | BD-2 | The `ingest_run` job must stop reporting "done" while it does nothing: fail it with a clear message | Today an upload on the web page looks loaded although nothing was loaded |
+| BD-5 | Certification check: an engineer reads a restricted chunk only while holding every certification listed for that document (`document_acl.csv`), not expired. Needs certification tables, the rule in the search query and row-level security, and the canary check. Contract C2 changes. **Design not yet approved** | The backend has no certification data or check today. Until BD-5 exists, engineers see no restricted chunk |
 | BD-3 | Run `db_init.py` and `alembic upgrade head` on the hosted database (branch with migrations 0001 to 0005) | The tables must exist first |
 | BD-4 | Same embedding deployment in the backend's settings | Otherwise search returns wrong results |
 
