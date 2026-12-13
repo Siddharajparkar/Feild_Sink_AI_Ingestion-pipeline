@@ -65,3 +65,18 @@ the `ingest` login: load, re-run, change, switch off and run records worked; a c
 lead saw them; `ingest` could not read `svc`. This was a one-off check, not a repeatable test (that is task 672).
 
 **Not done yet:** the Azure embedder (544), the run lock and skipping unchanged documents (545, 547).
+
+## BD-3, first part: the migration can run as `migrator` (13 Dec 2026, backend repo)
+**Problem:** on a new database, `db_init.py` (admin) and then `alembic upgrade head` (`migrator`) stopped with
+"permission denied for database". Migration 0001 runs `CREATE SCHEMA IF NOT EXISTS`, and PostgreSQL checks the right
+to create before it checks whether the schema exists.
+
+**Fix:** `scripts/db_init.py` now runs `GRANT CREATE ON DATABASE <current database> TO migrator`. The other logins do
+not get it.
+
+**Why it was not seen before:** the backend's tests ran the migrations as the admin login.
+
+**Tests** (`tests/integration/test_database.py`): the migrations run as `migrator`; `app`, `agent`, `worker` and
+`ingest` cannot create a schema.
+
+**Still open in BD-3:** run both steps on the hosted database.

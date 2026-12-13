@@ -22,7 +22,7 @@
 | BD-1 | A program `scripts/load_history_cases.py`: read the work order history, deduplicate, insert as resolved cases, publish to `kb` with the backend's own code | Cases live in `app.*`, which the ingest login may not write |
 | BD-2 | The `ingest_run` job must stop reporting "done" while it does nothing: fail it with a clear message | Today an upload on the web page looks loaded although nothing was loaded |
 | BD-5 | Certification check: an engineer reads a restricted chunk only while holding every certification listed for that document (`document_acl.csv`), not expired. Needs certification tables, the rule in the search query and row-level security, and the canary check. Contract C2 changes. **Design not yet approved** | The backend has no certification data or check today. Until BD-5 exists, engineers see no restricted chunk |
-| BD-3 | Run `db_init.py` and `alembic upgrade head` on the hosted database (branch with migrations 0001 to 0005) | The tables must exist first. **Found 13 Dec:** `alembic upgrade head` fails as `migrator` until it has `GRANT CREATE ON DATABASE`; proposed fix in `db_init.py`, not made yet |
+| BD-3 | Run `db_init.py` and `alembic upgrade head` on the hosted database (branch with migrations 0001 to 0005) | The tables must exist first. **Fixed 13 Dec (D-092):** `db_init.py` now gives `migrator` the CREATE right, so `alembic upgrade head` works as `migrator`. Not yet run on the hosted server |
 | BD-4 | Same embedding deployment in the backend's settings | Otherwise search returns wrong results |
 
 ## Because the pipeline is not deployed

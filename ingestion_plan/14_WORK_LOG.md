@@ -56,3 +56,13 @@ Every step is written here as it happens, newest at the bottom. A new session co
   For the one-off check the right was granted by hand. Backend not changed; recorded under BD-3, waiting for M1.
   (2) two lines were too long for ruff: fixed.
 - Commit: "FSA-165: ...". Next: 541 (manifest), then 542 (parser).
+
+### 13 Dec 2026 | task BD-3 (first part) | Backend: migrator may create schemas
+- Did: M1 approved the fix. Added the test first and saw it fail with "permission denied for database", then added the
+  grant to `scripts/db_init.py`.
+- Files (backend): `scripts/db_init.py`, `tests/integration/test_database.py`, `team/DECISIONS.md` (D-092),
+  `team/CHANGELOG.md` (CL-015).
+- Commands: `uv run pytest -q`, `uv run ruff check .`
+- Checks: 422 backend tests passed, 3 skipped; ruff clean after one fix.
+- Problems: ruff flagged two nested `with` statements in the new test: combined.
+- Commit: "FSA-BD-3: ..." in both repos. Next: Phase 0 and task 541, after M1's "go".
