@@ -1,6 +1,3 @@
 # docs
-
-- `plan/` - project plan
-- `design-note.md` - design note
-- `duplicate-rule.md` - how duplicates are detected and handled
-- `adding-a-doc-type.md` - how to add a new doc type
+Start with `INGESTION_GUIDE.md`. The list of all documents is in the repo `README.md`.
+`plan/` holds the older planning files (written when the store was Azure AI Search).
