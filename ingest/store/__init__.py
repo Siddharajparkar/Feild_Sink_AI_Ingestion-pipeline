@@ -1,1 +1,1 @@
-"""Store: index upsert/delete, kb.documents registration (role ingest_rw), run records."""
+"""Store: what a run writes (documents, runs, errors). The database code is in providers."""

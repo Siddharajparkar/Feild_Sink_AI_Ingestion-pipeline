@@ -1,1 +1,1 @@
-"""Azure OpenAI Embedder and Azure AI Search VectorStore."""
+"""Azure OpenAI Embedder (task 544)."""
