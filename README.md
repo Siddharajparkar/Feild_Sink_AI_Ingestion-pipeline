@@ -1,24 +1,13 @@
 # fieldserve-ingestion
 
-Batch Python tool (Python 3.12) that loads field-service documents, chunks and tags them, embeds them, and indexes them for retrieval.
+A Python command-line tool that loads field-service documents into PostgreSQL (pgvector), where the FieldServe backend
+searches them by keywords and by meaning (hybrid search). It is run by hand; it is not a deployed service.
 
-Owner: M1
-
-## Pipeline
-
-load > parse > chunk > tag > embed > upsert > register > report
-
-## Commands
-
-```bash
-python -m ingest.cli run               # full run
-python -m ingest.cli run --doc <id>    # single document
-python -m ingest.cli run --dry-run     # no writes
-python -m ingest.cli validate          # validate against contracts/
+```
+load -> parse -> chunk -> tag -> embed -> upsert -> register -> report
 ```
 
-## Rules
+**Status:** project base and database store built (tasks 540, 165); reading the documents is next. Everything is in [ingestion_plan/](ingestion_plan/README.md); start with
+[the ingestion guide](ingestion_plan/01_INGESTION_GUIDE.md).
 
-- Postgres gets rows only (`kb.documents`, chunk metadata).
-- Vectors go to Azure AI Search. No pgvector.
-- Runs are idempotent: a re-run changes nothing.
+Owner: M1
