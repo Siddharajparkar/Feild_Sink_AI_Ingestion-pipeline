@@ -9,6 +9,15 @@ DIMENSIONS = 1536  # size of kb.chunks.embedding (contract C2)
 CHUNK_ID = re.compile(r"^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[0-9]+$")  # contract C2
 
 
+class EmbeddingError(Exception):
+    """The texts could not be embedded. `transient` means trying again may work."""
+
+    def __init__(self, message: str, *, transient: bool = False, retry_after: float | None = None):
+        super().__init__(message)
+        self.transient = transient
+        self.retry_after = retry_after  # seconds the service asked us to wait
+
+
 class Embedder(Protocol):
     dimensions: int
     is_fake: bool
