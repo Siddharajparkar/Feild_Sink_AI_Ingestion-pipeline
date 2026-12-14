@@ -112,3 +112,10 @@ Every step is written here as it happens, newest at the bottom. A new session co
 - Checks: ruff clean; 90 tests passed; leak check passed.
 - Problems: NUL characters in the parsed text stopped the first load (fixed in the parser, with a test).
 - Commit: "FSA-549: ...". Next: 544 (embedding step), after M1's "go".
+
+### 15 Dec 2026 | task 544 | Embedding step
+- Did: see `15_IMPLEMENTATION_NOTES.md`, task 544.
+- Commands: `uv run ruff check .`, `uv run pytest -q` (with `CORPUS_DIR` and `DATASET_DIR`)
+- Checks: ruff clean; 103 tests passed, 1 skipped (the paid one); 2,404 chunks embedded with the Fake.
+- Problems: openai 3.60 uses `httpx2`, not `httpx` (test fixed; no new package).
+- Commit: "FSA-544: ...". Next: 545 (upsert and register).

@@ -172,3 +172,22 @@ also repeats those notes in every chunk of their section.
 **Checked once against the real backend** (throwaway local database, its migrations and search, Fake vectors): 2,404
 chunks loaded with the `ingest` login; a customer saw 0 chunks; an engineer got no canary in 30 searches aimed at the
 restricted chunks; a lead found all 30. This is not a repeatable test yet (672).
+
+## Task 544: the embedding step (15 Dec 2026)
+**What it gives you:** `embed_all(embedder, texts)` -> one vector per chunk, in order.
+
+| File | What it does |
+|---|---|
+| `ingest/embedding/__init__.py` | batches of 16, up to 5 tries, waits of 2, 4, 8, 16 s or what Azure asks |
+| `ingest/providers/azure.py` | `AzureEmbedder`; `from_env` builds it from the settings |
+| `ingest/providers/interface.py` | `EmbeddingError`, with `transient` |
+| `tests/test_embedding.py` | good and bad cases with a stand-in for Azure |
+| `tests/smoke/test_azure_embedding.py` | one tiny paid call, only with `AZURE_SMOKE=1` |
+
+**Choices:** only network faults, "too many requests" and Azure's own faults are tried again. A wrong key or a bad
+request fails at once. A document whose batch fails gets no vectors, so nothing of it is written. Error messages hold
+the error type, never the text sent.
+
+**Not checked:** no real Azure call has been made. The deployment must be the same model the backend searches with.
+
+**Not done yet:** nothing calls this from the command line (545).
