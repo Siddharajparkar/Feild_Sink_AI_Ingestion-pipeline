@@ -41,3 +41,8 @@ All 24 documents are text PDFs (no scans), A4. `knowledge_base_metadata.json` li
 
 Things the parser has to remove: page headers and footers, the manuals' Contents pages, the large rotated `RESTRICTED`
 watermark. Tables and warning boxes are boxes drawn with lines; each row becomes one line `cell | cell`.
+
+**Parser limits, seen when checking pages (task 542)**
+- Labels inside diagrams and flowcharts come out as loose lines. They stay, because they hold values and steps.
+- A figure on the same page as a bulletin's steps ends up at the end of `steps`.
+- Subscripts are read as plain digits (`SpO2`, `SF6`); the dataset list writes them small. Plain digits suit keyword search.

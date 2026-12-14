@@ -83,3 +83,11 @@ Every step is written here as it happens, newest at the bottom. A new session co
 - Checks: all tests passed; real folder gave 24 documents (8 manuals, 8 SOPs, 8 bulletins; 4 restricted, 20 engineer).
 - Problems: one test passed `doc_id` twice (fixed in the test); one line too long for ruff.
 - Commit: "FSA-541: ...". Next: 542 (parser).
+
+### 14 Dec 2026 | task 542 | PDF parser
+- Did: see `15_IMPLEMENTATION_NOTES.md`, task 542. A first session built it and stopped during the page check; this one
+  finished the check, fixed the SOP footer and recorded it.
+- Commands: `uv run ruff check .`, `uv run pytest -q` (with `CORPUS_DIR` and `DATASET_DIR`)
+- Checks: ruff clean; 69 tests passed, including the real documents.
+- Problems: SOP approval footers were in section text (fixed, test added first and seen failing).
+- Commit: "FSA-542: ...". Next: 543 (chunker), after M1's "go".
