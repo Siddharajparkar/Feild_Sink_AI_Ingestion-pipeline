@@ -9,12 +9,14 @@ from collections.abc import Mapping
 
 import psycopg
 
+from ingest.chunking import chunk_document, estimate_tokens
 from ingest.config import Settings, SettingsError, environment, load_settings
 from ingest.loaders.metadata import ManifestError, load_documents
 from ingest.models import DocumentEntry
+from ingest.parsers.pdf import ParseError, parse
 from ingest.providers.pgvector import PgVectorStore
 
-OK, BAD_SETTINGS = 0, 2
+OK, SOME_FAILED, BAD_SETTINGS = 0, 1, 2
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -55,6 +57,27 @@ def _check_database(settings: Settings) -> None:
     print("database: tables fit contract C2")
 
 
+def _dry_run(documents: list[DocumentEntry]) -> int:
+    """Read and cut every document; a bad file is reported and the others go on."""
+    failed, count, tokens = 0, 0, 0
+    for d in documents:
+        try:
+            sections = parse(d)
+        except ParseError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            failed += 1
+            continue
+        chunks, empty = chunk_document(d, sections)
+        count += len(chunks)
+        tokens += sum(estimate_tokens(c.text) for c in chunks)
+        print(f"  {d.doc_id:<22} {d.doc_type:<9} {d.acl_role:<11} {d.product_id}: "
+              f"{len(sections)} sections, {len(chunks)} chunks")
+        if empty:
+            print(f"    sections with no text: {', '.join(empty)}")
+    print(f"total: {count} chunks, about {tokens} tokens; {failed} documents failed")
+    return SOME_FAILED if failed else OK
+
+
 def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
@@ -70,10 +93,7 @@ def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) ->
             raise SettingsError("loading is not built yet (tasks 541 to 545); use --dry-run")
         documents = _documents(settings, args.doc)
         print(f"dry run: {len(documents)} documents; embedder {settings.embedder}; nothing written")
-        for d in documents:
-            print(f"  {d.doc_id:<22} {d.doc_type:<9} {d.acl_role:<11} {d.product_id}")
-        print("the dry run does not parse or cut yet (task 543)")
-        return OK
+        return _dry_run(documents)
     except (SettingsError, ManifestError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return BAD_SETTINGS

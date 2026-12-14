@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from tests.pdfmaker import text, write_pdf
+
 
 def entry(doc_id: str, **changes) -> dict:
     return {
@@ -18,7 +20,8 @@ def entry(doc_id: str, **changes) -> dict:
 
 def make_corpus(folder: Path, *entries: dict) -> Path:
     for item in entries:
-        (folder / item["filename"]).write_bytes(f"%PDF-1.4 {item['doc_id']}".encode())
+        write_pdf(folder / item["filename"], [[text(f"1.1 {item['doc_id']}", 100, 13, True),
+                                               text("Switch it off.", 130)]])
     (folder / "knowledge_base_metadata.json").write_text(
         json.dumps({"documents": list(entries)}), encoding="utf-8"
     )

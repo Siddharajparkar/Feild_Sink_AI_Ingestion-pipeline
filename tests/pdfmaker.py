@@ -5,8 +5,8 @@ from pathlib import Path
 HEIGHT = 842
 
 
-def text(value, top, size=10, bold=False, x=60, rotated=False):
-    font = "F2" if bold else "F1"
+def text(value, top, size=10, bold=False, x=60, rotated=False, italic=False):
+    font = "F3" if italic else "F2" if bold else "F1"  # F3 is bold italic
     matrix = "0.7 0.7 -0.7 0.7" if rotated else "1 0 0 1"
     value = value.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
     return f"BT /{font} {size} Tf {matrix} {x} {HEIGHT - top - size} Tm ({value}) Tj ET"
@@ -29,13 +29,14 @@ def table(rows, top, x=60, width=200, height=20):
 def write_pdf(path: Path, pages: list[list[str]]) -> Path:
     objects = ["<< /Type /Catalog /Pages 2 0 R >>", "",
                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-               "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>"]
+               "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+               "<< /Type /Font /Subtype /Type1 /BaseFont /Times-BoldItalic >>"]
     kids = []
     for ops in pages:
         stream = "\n".join(ops)
         kids.append(f"{len(objects) + 1} 0 R")
         objects.append(f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 {HEIGHT}] "
-                       f"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
+                       f"/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> "
                        f"/Contents {len(objects) + 2} 0 R >>")
         objects.append(f"<< /Length {len(stream)} >>\nstream\n{stream}\nendstream")
     objects[1] = f"<< /Type /Pages /Kids [{' '.join(kids)}] /Count {len(kids)} >>"
