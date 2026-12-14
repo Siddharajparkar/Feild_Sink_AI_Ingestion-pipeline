@@ -37,3 +37,14 @@ class RunReport:
     orphans: int = 0
     missing_sections: list[str] = field(default_factory=list)
     estimated_tokens: int = 0
+
+
+@dataclass(frozen=True)
+class Section:
+    section_ref: str
+    title: str
+    page_from: int
+    page_to: int
+    text: str  # starts with the heading, so the chunk says what it is about
+    has_table: bool = False
+    has_warning: bool = False

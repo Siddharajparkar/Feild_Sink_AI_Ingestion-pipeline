@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None, env: Mapping[str, str] | None = None) ->
         print(f"dry run: {len(documents)} documents; embedder {settings.embedder}; nothing written")
         for d in documents:
             print(f"  {d.doc_id:<22} {d.doc_type:<9} {d.acl_role:<11} {d.product_id}")
-        print("parsing and chunking are not built yet (tasks 542, 543)")
+        print("the dry run does not parse or cut yet (task 543)")
         return OK
     except (SettingsError, ManifestError) as exc:
         print(f"error: {exc}", file=sys.stderr)

@@ -103,3 +103,35 @@ missing, the type or access label is unknown, or a file name points outside the 
 
 **Choice:** the dataset's metadata file is the manifest. The planned `manifest.json` and `manifest` command are not
 needed.
+
+## Task 542: the PDF parser (14 Dec 2026)
+**What it gives you:** each document cut into sections with the names the backend cites (`14.1`, `full`, `steps`).
+
+| File | What it does |
+|---|---|
+| `ingest/parsers/pdf.py` | `parse(document)` -> list of `Section`; `ParseError` for a file it cannot use |
+| `ingest/models.py` | `Section`: ref, title, pages, text, has a table, has a warning |
+| `tests/test_parser.py`, `tests/pdfmaker.py` | made-up PDFs written by the test, good and bad cases |
+| `tests/test_real_corpus.py` | opt-in check on the real documents (`CORPUS_DIR`, `DATASET_DIR`) |
+
+**How it works:** read each page's text lines and table rows from top to bottom; drop the rotated watermark, headers
+and footers; a heading (by boldness, size and numbering) starts a new section. Rules per type are in the
+[design note](05_DESIGN_NOTE.md).
+
+**Stops one document (not the run) when:** the file cannot be read, it has no headings or no text, or a section name
+appears twice. Skipping it and going on is wired in with the pipeline (547).
+
+**Checked:** 161 of 161 cited sections and all 1,451 in the dataset's list are found; their titles match except ten that
+differ only by a subscript. 1,598 sections in all (also front matter and chapter openings). Sample pages of a manual,
+an SOP and a restricted bulletin were compared by eye.
+
+**Found while checking:** the SOPs' `APPROVED: ... MANAGER` footer was inside section text. Lines repeated at the same
+height on every page are now removed from SOPs too, with a test.
+
+**Try it** (PowerShell)
+```
+$env:CORPUS_DIR="Synthetic_Field_Service_Documents"; $env:DATASET_DIR="fieldserve_synthetic_data_final"
+uv run pytest -q
+```
+**Not done yet:** the dry run does not parse; the chunker (543) must cut long sections (the largest is about 33,000
+characters).
