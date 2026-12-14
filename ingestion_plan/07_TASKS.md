@@ -10,7 +10,7 @@ Statuses: To Do, In Progress, In Review, Done. Update this table with each commi
 | 165 | 1 | Interfaces, Fake and pgvector stores | 540 | In Review |
 | 541 | 2 | Loader and manifest | 540 | Done |
 | 542 | 2 | Parser | 0.1, 541 | Done |
-| 543 | 2 | Chunker | 542 | To Do |
+| 543 | 2 | Chunker | 542 | Done |
 | 549 | 2 | Access, product, canary tags | 543, decision A | To Do |
 | 544 | 3 | Embedding step | 165, 543 | To Do |
 | 545 | 3 | Upsert and register | 544 | To Do |

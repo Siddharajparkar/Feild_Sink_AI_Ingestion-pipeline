@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ingest.models import DocumentEntry
-from ingest.parsers.pdf import ParseError, parse
+from ingest.parsers.pdf import ParseError, _cell, parse
 from tests.pdfmaker import table, text, write_pdf
 
 
@@ -70,7 +70,8 @@ def test_sop_sections(tmp_path):
 def test_bulletin_has_full_steps_parts_and_compliance(tmp_path):
     header = [text("Service Bulletin [1]", 60, 16, True)]
     pages = [
-        header + [text("Reason: a fault.", 120), text("Step 1. Open the cover.", 150),
+        header + [text("Reason: a fault.", 100), text("HIGH VOLTAGE. ISOLATE", 115, italic=True),
+                  text("THE SYSTEM FIRST.", 130, italic=True), text("Step 1. Open the cover.", 150),
                   text("Step 2. Tighten.", 170)],
         header + [text("FIGURE labels", 120), text("Parts required:", 200, 10, True),
                   table([["Part No.", "Qty"], ["X-9", "1"]], 220)],
@@ -80,6 +81,8 @@ def test_bulletin_has_full_steps_parts_and_compliance(tmp_path):
     ]
     parts = {s.section_ref: s for s in parse(doc(write_pdf(tmp_path / "b.pdf", pages), "bulletin"))}
     assert list(parts) == ["full", "steps", "parts", "compliance"]
+    warning = "⚠ HIGH VOLTAGE. ISOLATE THE SYSTEM FIRST."
+    assert warning in parts["steps"].text and warning in parts["full"].text
     assert "Step 2. Tighten." in parts["steps"].text and "FIGURE" not in parts["steps"].text
     assert "X-9 | 1" in parts["parts"].text and "careful" not in parts["parts"].text
     assert "Serial number" in parts["compliance"].text
@@ -100,6 +103,12 @@ def test_bulletin_has_full_steps_parts_and_compliance(tmp_path):
 def test_bad_documents(tmp_path, doc_type, pages, message):
     with pytest.raises(ParseError, match=message):
         parse(doc(write_pdf(tmp_path / "x.pdf", pages), doc_type))
+
+
+def test_a_code_broken_by_a_table_cell_is_joined():
+    assert _cell("DET_VIEW_1_AR\nM_NO_DATA") == "DET_VIEW_1_ARM_NO_DATA"
+    assert _cell("Detector board\nand cable") == "Detector board and cable"
+    assert _cell("see SET_A\nor the manual") == "see SET_A or the manual"
 
 
 def test_a_damaged_file(tmp_path):

@@ -46,3 +46,22 @@ watermark. Tables and warning boxes are boxes drawn with lines; each row becomes
 - Labels inside diagrams and flowcharts come out as loose lines. They stay, because they hold values and steps.
 - A figure on the same page as a bulletin's steps ends up at the end of `steps`.
 - Subscripts are read as plain digits (`SpO2`, `SF6`); the dataset list writes them small. Plain digits suit keyword search.
+
+## Chunking (task 543, 14 Dec 2026)
+Cut by meaning first, by size second. About 400 tokens (1,600 characters), 15% overlap.
+
+| Data | Rule |
+|---|---|
+| Short section | one chunk |
+| Fault record `Error X — ...` | one chunk each, never shared; no overlap between records |
+| Long prose, numbered steps | whole lines; a wrapped sentence or step is not cut |
+| Table | cut between rows; the first row is repeated |
+| Warning (`⚠`, and the bulletins' precaution box) | repeated in every piece of its section |
+| Every chunk | starts with `[document (product) \| section]` |
+
+Overlap alone was rejected: it would mix one fault's fix into the next fault's chunk and leave warnings and table
+headers behind. Semantic chunking was rejected: extra embedding cost, and the headings already mark the topics.
+
+Limits: a section's warnings are repeated even on parts they were not written for. A precaution in another section
+(an SOP's control plan) is not copied into the procedure's chunk. The backend must expect repeated lines if it joins a
+section's chunks back together (not checked). Work orders and photo captions are not cut here: the backend loads them.

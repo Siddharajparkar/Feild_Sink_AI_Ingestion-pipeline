@@ -13,6 +13,8 @@ CHAPTER = re.compile(r"^Chapter (\d{1,2}) (.+)")
 MANUAL_HEADING = re.compile(r"^(\d{1,2}\.\d{1,2}) (.+)")
 SOP_HEADING = re.compile(r"^(\d{1,2})\. ([A-Z][^a-z]{3,}?):?$")
 DOT_LEADERS = re.compile(r"(\.\s?){6,}")  # lines of a Contents page
+# a log code such as DET_X_AR | M_NO_DATA that a narrow table cell broke in two
+WRAPPED_CODE = re.compile(r"(\S*_\S*)\n(?=[A-Z0-9_]+(?:\s|$))")
 
 
 class ParseError(Exception):
@@ -27,6 +29,7 @@ class Line:
     size: float = 0.0
     bold: bool = False
     table: bool = False
+    italic: bool = False
 
 
 def _upright(obj: dict) -> bool:
@@ -36,6 +39,11 @@ def _upright(obj: dict) -> bool:
 
 def _clean(text: str) -> str:
     return re.sub(r"\(cid:\d+\)", "-", text).strip()
+
+
+def _cell(value: str | None) -> str:
+    """A table cell on one line."""
+    return _clean(" ".join(WRAPPED_CODE.sub(r"\1", value or "").split()))
 
 
 def _inside(obj: dict, box: tuple) -> bool:
@@ -54,7 +62,7 @@ def _page_lines(page, number: int) -> list[Line]:
     lines = []
     for table in tables:
         for offset, row in enumerate(table.extract()):
-            cells = [_clean(" ".join((cell or "").split())) for cell in row]
+            cells = [_cell(cell) for cell in row]
             if any(cells):
                 text = " | ".join(c for c in cells if c)
                 lines.append(Line(number, table.bbox[1] + offset * 0.01, text, table=True))
@@ -67,7 +75,7 @@ def _page_lines(page, number: int) -> list[Line]:
         if "Dingbats" in first["fontname"]:  # a bullet sign
             text = "- " + text[len(first["text"]):].strip()
         lines.append(Line(number, line["top"], _clean(text), round(first["size"], 1),
-                          "Bold" in first["fontname"]))
+                          "Bold" in first["fontname"], italic="Italic" in first["fontname"]))
     lines.sort(key=lambda x: x.top)
     return [x for x in lines if TOP_MARGIN <= x.top <= page.height - BOTTOM_MARGIN and x.text]
 
@@ -164,11 +172,23 @@ def _sop(doc: DocumentEntry, pages: list[list[Line]]) -> list[Section]:
     return builder.build()
 
 
+def _precaution(lines: list[Line]) -> tuple[list[Line], Line | None]:
+    """The bold italic box above Step 1, made into one line marked as a warning."""
+    first = next((n for n, x in enumerate(lines) if x.text.startswith("Step 1.")), 0)
+    box = [x for x in lines[:first] if x.bold and x.italic]
+    if not box:
+        return lines, None
+    warning = replace(box[0], text="⚠ " + " ".join(x.text for x in box))
+    at = lines.index(box[0])
+    return lines[:at] + [warning] + [x for x in lines[at + 1:] if x not in box], warning
+
+
 def _bulletin(doc: DocumentEntry, pages: list[list[Line]]) -> list[Section]:
     """`full` is the whole bulletin; `steps`, `parts`, `compliance` are parts of it."""
     lines = [x for page in _drop_repeated(pages) for x in page]
     if not lines:
         raise ParseError(f"{doc.doc_id}: no text")
+    lines, warning = _precaution(lines)
     parts: dict[str, list[Line]] = {"steps": [], "parts": [], "compliance": []}
     current = None
     for line in lines:
@@ -185,6 +205,8 @@ def _bulletin(doc: DocumentEntry, pages: list[list[Line]]) -> list[Section]:
             current = None  # the next page starts with a figure
         if current:
             parts[current].append(line)
+    if warning and parts["steps"]:  # the steps must not be read without it
+        parts["steps"].insert(0, warning)
     titles = {"steps": "Procedure steps", "parts": "Parts required",
               "compliance": "Service bulletin compliance record"}
     sections = [_section("full", doc.title, lines)]

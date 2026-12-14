@@ -135,3 +135,20 @@ uv run pytest -q
 ```
 **Not done yet:** the dry run does not parse; the chunker (543) must cut long sections (the largest is about 33,000
 characters).
+
+## Task 543: the chunker (14 Dec 2026)
+**What it gives you:** `chunk_document(doc, sections)` -> the chunks, and the sections that gave none.
+
+| File | What it does |
+|---|---|
+| `ingest/chunking/__init__.py` | the rules of the [design note](05_DESIGN_NOTE.md) |
+| `ingest/parsers/pdf.py` | the bulletin precaution box becomes one `⚠` line, also in `steps`; log codes broken by a table cell are joined |
+| `ingest/cli.py` | `run --dry-run` now reads and cuts every document; exit 1 if one fails |
+| `tests/test_chunking.py` | good and bad cases |
+
+**Ids and hash:** `doc:section:n`; the hash covers text, role and product, so a re-run changes nothing.
+
+**Checked on the real documents:** 2,390 chunks, median 683 characters, largest 1,586; all 711 fault records are whole
+with one per chunk; no section line is lost.
+
+**Not done yet:** canary tags (549), embedding (544), storing (545). The canary will add a few characters on top.

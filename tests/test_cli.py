@@ -22,7 +22,15 @@ def test_dry_run_lists_documents_and_writes_nothing(corpus, capsys):
     out = capsys.readouterr().out
     assert "2 documents" in out and out.index("MAN-A") < out.index("MAN-B")
     assert "restricted" in out and "engineer" in out
+    assert "1 sections, 1 chunks" in out and "total: 2 chunks" in out
     assert sorted(corpus.iterdir()) == before
+
+
+def test_dry_run_reports_a_bad_file_and_goes_on(corpus, capsys):
+    (corpus / "MAN-A.pdf").write_bytes(b"%PDF-1.4 not really")
+    assert main(["run", "--dry-run", "--corpus", str(corpus)], env={}) == 1
+    out, err = capsys.readouterr()
+    assert "MAN-A: the file cannot be read" in err and "total: 1 chunks" in out
 
 
 def test_dry_run_of_one_document(corpus, capsys):
