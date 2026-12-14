@@ -98,9 +98,17 @@ Every step is written here as it happens, newest at the bottom. A new session co
   `uv run fieldserve-ingest run --dry-run --corpus Synthetic_Field_Service_Documents`
 - Checks: ruff clean; 82 tests passed; dry run: 24 documents, 2,390 chunks, 0 failed.
 - Problems: found on real data and fixed: `steps` lacked the bulletin's precaution; wrapped log codes; a table header
-  missing from later pieces. The backend repo could not be read (folder outside the working directory), so the
-  decision below is NOT yet in `team/DECISIONS.md`, and SSOT and changelog are not updated.
+  missing from later pieces. The backend repo could not be read at first; after `/add-dir` the decision was
+  recorded as D-095 with changelog CL-018.
 - Decision to log (D-095): chunks are cut by fault record and whole lines, about 400 tokens, 15% overlap; each starts
   with document, product and section; section warnings and table first rows are repeated. Why: a fix must never mix
   with another fault's, and a warning must travel with its steps. Affects M1, M3 (retrieval, citations).
 - Commit: "FSA-543: ...". Next: 549 (tags), then 544.
+
+### 14 Dec 2026 | task 549 | Access, product and canary tags
+- Did: see `15_IMPLEMENTATION_NOTES.md`, task 549. Decision D-096 in the backend.
+- Commands: `uv run ruff check .`, `uv run pytest -q` (with `CORPUS_DIR` and `DATASET_DIR`); one-off leak check
+  (scripts in the session's temporary folder, not committed).
+- Checks: ruff clean; 90 tests passed; leak check passed.
+- Problems: NUL characters in the parsed text stopped the first load (fixed in the parser, with a test).
+- Commit: "FSA-549: ...". Next: 544 (embedding step), after M1's "go".

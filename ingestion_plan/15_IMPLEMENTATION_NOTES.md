@@ -152,3 +152,23 @@ characters).
 with one per chunk; no section line is lost.
 
 **Not done yet:** canary tags (549), embedding (544), storing (545). The canary will add a few characters on top.
+
+## Task 549: access, product and canary tags (14 Dec 2026)
+**What it gives you:** `tag(chunks)` -> the same chunks, checked; restricted ones end with a canary token.
+
+| File | What it does |
+|---|---|
+| `ingest/tagging/__init__.py` | refuses an unknown access label, a missing product and a look-alike token; adds the canary |
+| `ingest/cli.py` | the dry run tags the chunks too |
+| `tests/test_tagging.py` | good and bad cases |
+
+**The token:** `FSA-CANARY-RESTRICTED-<8 hex of the chunk id>`, so it is the same on every run. The backend blocks
+it for any role that may not read `restricted`.
+
+**Found while checking, and fixed:** 91 lines held a NUL character (a warning sign the PDF font cannot name, mostly
+"RESTRICTED: certified engineers only"). PostgreSQL refuses it, so loading would have failed. It is now `⚠`, which
+also repeats those notes in every chunk of their section.
+
+**Checked once against the real backend** (throwaway local database, its migrations and search, Fake vectors): 2,404
+chunks loaded with the `ingest` login; a customer saw 0 chunks; an engineer got no canary in 30 searches aimed at the
+restricted chunks; a lead found all 30. This is not a repeatable test yet (672).

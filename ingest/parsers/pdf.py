@@ -38,7 +38,8 @@ def _upright(obj: dict) -> bool:
 
 
 def _clean(text: str) -> str:
-    return re.sub(r"\(cid:\d+\)", "-", text).strip()
+    # NUL is the warning sign the font cannot name (PostgreSQL also refuses it)
+    return re.sub(r"\(cid:\d+\)", "-", text.replace("\x00", "⚠")).strip()
 
 
 def _cell(value: str | None) -> str:

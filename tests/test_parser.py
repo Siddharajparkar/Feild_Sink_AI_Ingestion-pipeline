@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ingest.models import DocumentEntry
-from ingest.parsers.pdf import ParseError, _cell, parse
+from ingest.parsers.pdf import ParseError, _cell, _clean, parse
 from tests.pdfmaker import table, text, write_pdf
 
 
@@ -109,6 +109,10 @@ def test_a_code_broken_by_a_table_cell_is_joined():
     assert _cell("DET_VIEW_1_AR\nM_NO_DATA") == "DET_VIEW_1_ARM_NO_DATA"
     assert _cell("Detector board\nand cable") == "Detector board and cable"
     assert _cell("see SET_A\nor the manual") == "see SET_A or the manual"
+
+
+def test_an_unnamed_symbol_becomes_a_warning_sign():
+    assert _clean("\x00 RESTRICTED: certified only") == "⚠ RESTRICTED: certified only"
 
 
 def test_a_damaged_file(tmp_path):
