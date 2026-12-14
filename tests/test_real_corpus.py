@@ -13,6 +13,7 @@ import pytest
 from ingest.chunking import RECORD, chunk_document
 from ingest.loaders.metadata import load_documents
 from ingest.parsers.pdf import parse
+from ingest.tagging import CANARY_PREFIX, tag
 
 CORPUS, DATASET = os.environ.get("CORPUS_DIR"), os.environ.get("DATASET_DIR")
 pytestmark = pytest.mark.skipif(not (CORPUS and DATASET), reason="needs CORPUS_DIR and DATASET_DIR")
@@ -51,3 +52,9 @@ def test_chunks_keep_the_size_and_lose_nothing():
             everything = "\n".join(mine)
             assert all(line in everything for line in section.text.split("\n")[1:])
             assert all(sum(bool(RECORD.match(x)) for x in t.split("\n")) <= 1 for t in mine)
+
+
+def test_only_restricted_chunks_carry_a_canary():
+    for doc, sections in documents():
+        for chunk in tag(chunk_document(doc, sections)[0]):
+            assert (CANARY_PREFIX in chunk.text) == (doc.acl_role == "restricted")

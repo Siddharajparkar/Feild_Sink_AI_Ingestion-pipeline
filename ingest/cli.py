@@ -15,6 +15,7 @@ from ingest.loaders.metadata import ManifestError, load_documents
 from ingest.models import DocumentEntry
 from ingest.parsers.pdf import ParseError, parse
 from ingest.providers.pgvector import PgVectorStore
+from ingest.tagging import TaggingError, tag
 
 OK, SOME_FAILED, BAD_SETTINGS = 0, 1, 2
 
@@ -63,11 +64,12 @@ def _dry_run(documents: list[DocumentEntry]) -> int:
     for d in documents:
         try:
             sections = parse(d)
-        except ParseError as exc:
+            chunks, empty = chunk_document(d, sections)
+            chunks = tag(chunks)
+        except (ParseError, TaggingError) as exc:
             print(f"error: {exc}", file=sys.stderr)
             failed += 1
             continue
-        chunks, empty = chunk_document(d, sections)
         count += len(chunks)
         tokens += sum(estimate_tokens(c.text) for c in chunks)
         print(f"  {d.doc_id:<22} {d.doc_type:<9} {d.acl_role:<11} {d.product_id}: "
